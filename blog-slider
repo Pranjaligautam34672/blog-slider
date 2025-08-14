@@ -1,0 +1,237 @@
+<!-- blog-slider.liquid -->
+
+<style>
+    .blog-slider-wrapper.page-width{
+        max-width:1600px;
+        margin:0 auto;
+    }
+.blog-slider-wrapper {
+  padding: 30px 20px;
+}
+
+.blog-slider {
+  margin: 0 -10px;
+}
+.blog-card {
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  margin: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  min-height: 450px;
+  position: relative;
+}
+.blog-card__image img {
+  width: 100%;
+  height: 200px; /* fixed height for consistent cards */
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.blog-card__title {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 10px 0 5px;
+}
+.blog-card__date {
+  font-size: 14px;
+  color: #000000;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.blog-card__readmore {
+  display: inline-block;
+  padding: 6px;
+  color: #000000;
+  border-radius: 4px;
+  font-size: 16px;
+  position: relative;
+  text-decoration: underline;
+  font-weight: 600;
+  text-transform: uppercase;
+   margin-top: auto;
+}
+
+/* Custom arrows style (optional) */
+.custom-slick-prev, .custom-slick-next {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.custom-slick-prev img, .custom-slick-next img {
+  width: 24px;
+  height: 24px;
+}
+button.custom-slick-prev.slick-arrow {
+    top: 35%;
+    position: absolute;
+    left: -3%;
+    z-index: 1;
+}
+button.custom-slick-next.slick-arrow {
+    top: 35%;
+    position: absolute;
+    right: -3%;
+    z-index: 1;
+}
+.blog-card__excerpt {
+    font-size: 16px;
+    color: #232323;
+    margin-bottom: 12px;
+     flex-grow: 1;
+}
+
+
+.blog-slider {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 530px !important;
+  box-sizing: border-box;
+}
+
+.blog-card__info {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  margin-top: 15px;
+}
+.blog-slider-heading {
+    text-align: left;
+    font-size: 32px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid #b4b4b4;
+    padding-bottom: 14px;
+    text-align: center;
+}
+
+
+
+
+</style>
+
+<section class="pro-col-slider blog-slider-wrapper page-width">
+  {% if section.settings.heading != blank %}
+    <h2 class="blog-slider-heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  {% assign blog = blogs[section.settings.blog] %}
+  {% if blog != nil and blog.articles_count > 0 %}
+    <div class="blog-slider">
+      {% for article in blog.articles %}
+        <div class="blog-card">
+          <div class="blog-card__image">
+            <a href="{{ article.url }}">
+              {% if article.image %}
+                <img src="{{ article.image | img_url: '600x' }}" alt="{{ article.title }}">
+              {% else %}
+                {% assign first_img = article.content | split: '<img' | slice: 1,1 | first %}
+                {% if first_img %}
+                  {% assign src_part = first_img | split: 'src="' | last | split: '"' | first %}
+                  <img src="{{ src_part }}" alt="{{ article.title }}">
+                {% else %}
+                  <img src="https://via.placeholder.com/600x400?text=No+Image" alt="No Image Available">
+                {% endif %}
+              {% endif %}
+            </a>
+          </div>
+          <div class="blog-card__info">
+            <p class="blog-card__date">{{ article.published_at | date: "%B %d, %Y" }}</p>
+            <h3 class="blog-card__title">{{ article.title }}</h3>
+            <p class="blog-card__excerpt">
+              {{ article.excerpt_or_content | strip_html | truncatewords: 20 }}
+            </p>
+            <a class="blog-card__readmore" href="{{ article.url }}">Read More</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No blog selected or no articles available.</p>
+  {% endif %}
+</section>
+
+<!-- Slick Slider Assets -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+<script>
+  jQuery(document).ready(function($) {
+    var $slider = $('.blog-slider');
+    if ($slider.length) {
+      $slider.slick({
+        dots: false,
+        infinite: true,
+        speed: 500,
+        slidesToShow: {{ section.settings.desktop_slides | default: 3 | plus: 0 }},
+        slidesToScroll: 1,
+        prevArrow: '<button type="button" class="custom-slick-prev"><img src="https://cdn.shopify.com/s/files/1/0007/2181/3564/files/right-arrow-svgrepo-com_3.svg?v=1748329528" alt="Previous"></button>',
+        nextArrow: '<button type="button" class="custom-slick-next"><img src="https://cdn.shopify.com/s/files/1/0007/2181/3564/files/right-arrow-svgrepo-com_2.svg?v=1748329528" alt="Next"></button>',
+        responsive: [
+          {
+            breakpoint: 1024,
+            settings: {
+              slidesToShow: {{ section.settings.tablet_slides | default: 2 | plus: 0 }}
+            }
+          },
+          {
+            breakpoint: 768,
+            settings: {
+              slidesToShow: {{ section.settings.mobile_slides | default: 1 | plus: 0 }}
+            }
+          }
+        ]
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Blog Slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our Blog"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Select Blog"
+    },
+    {
+      "type": "number",
+      "id": "desktop_slides",
+      "label": "Slides to show on desktop",
+      "default": 3
+    },
+    {
+      "type": "number",
+      "id": "tablet_slides",
+      "label": "Slides to show on tablet",
+      "default": 2
+    },
+    {
+      "type": "number",
+      "id": "mobile_slides",
+      "label": "Slides to show on mobile",
+      "default": 1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog Slider",
+      "category": "Blog"
+    }
+  ]
+}
+{% endschema %}
